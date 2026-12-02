@@ -13,7 +13,7 @@ A fully automated workflow that collects, scores, logs and alerts, with zero man
 - Case study: 
 
 ## Workflow
-![Workflow](screenshots/01-workflow.png)
+![Workflow](screenshots/workflow.png)
 
 ```
 Form Submission → Gemini AI Scoring → Parse JSON → Google Sheets → IF Score ≥ 7 → Telegram Alert
@@ -34,7 +34,7 @@ Form Submission → Gemini AI Scoring → Parse JSON → Google Sheets → IF Sc
 ## Screenshots
 | Form | Google Sheet |
 |------|--------------|
-| ![Form](screenshots/02-form.png) | ![Sheet](screenshots/03-google-sheet.png) |
+| ![Form](screenshots/form.png) | ![Sheet](screenshots/google-sheet.png) |
 
 ![Telegram Alert](screenshots/04-telegram-alert.png)
 
