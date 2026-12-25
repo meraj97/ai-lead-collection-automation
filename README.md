@@ -1,6 +1,6 @@
 # AI Lead Collection & Scoring Automation
 
-Built by **Taskaxon**. An n8n workflow that captures leads from a web form, scores them with Google Gemini, saves them to Google Sheets, and sends an instant Telegram alert for high-intent leads.
+Built by **Meraj · Taskaxon project**. An n8n workflow that captures leads from a web form, scores them with Google Gemini, saves them to Google Sheets, and sends an instant Telegram alert for high-intent leads.
 
 ## Problem
 Checking form submissions by hand is slow, and hot leads often get a late reply.
@@ -54,4 +54,4 @@ Form Submission → Gemini AI Scoring → Parse & Validate → Google Sheets →
 - Replace the budget dropdown options in the form node with your own price ranges.
 
 ## Author
-Taskaxon · [GitHub](https://github.com/meraj97)
+Meraj · Taskaxon project · [GitHub](https://github.com/meraj97)
