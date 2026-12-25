@@ -1,5 +1,5 @@
 {
-  "name": "lead-automation",
+  "name": "Taskaxon - AI Lead Collection",
   "nodes": [
     {
       "parameters": {
@@ -50,8 +50,7 @@
         0
       ],
       "id": "8e429365-d398-4c8c-956c-1fc7e16b3344",
-      "name": "On form submission",
-      "webhookId": "a8bb350a-98fa-4fe0-a3b7-56dc07ff3cfe"
+      "name": "On form submission"
     },
     {
       "parameters": {
@@ -81,14 +80,14 @@
       "name": "Message a model",
       "credentials": {
         "googlePalmApi": {
-          "id": "NRuYd7gfF1jG47S0",
+          "id": "",
           "name": "Google Gemini(PaLM) Api account"
         }
       }
     },
     {
       "parameters": {
-        "jsCode": "let text = $json.content?.parts?.[0]?.text || $json.text || '';\ntext = text.replace(/```json|```/g, '').trim();\nconst ai = JSON.parse(text);\n\nconst form = $('On form submission').item.json;\n\nreturn {\n  json: {\n    Date: new Date().toLocaleString(),\n    Name: form.Name,\n    Email: form.Email,\n    Company: form.Company,\n    Budget: form.Budget,\n    Message: form.Message,\n    Score: ai.score,\n    Category: ai.category,\n    Reason: ai.reason\n  }\n};"
+        "jsCode": "let text = $json.content?.parts?.[0]?.text || $json.text || '';\ntext = text.replace(/```json|```/g, '').trim();\n\nlet ai;\ntry {\n  ai = JSON.parse(text);\n} catch (e) {\n  ai = { score: 0, category: 'Unscored', reason: 'AI response could not be parsed' };\n}\n\nconst score = Number(ai.score) || 0;\nconst category = score >= 7 ? 'Hot' : score >= 4 ? 'Warm' : score >= 1 ? 'Cold' : 'Unscored';\n\nconst form = $('On form submission').item.json;\n\nreturn {\n  json: {\n    Date: new Date().toLocaleString(),\n    Name: form.Name,\n    Email: form.Email,\n    Company: form.Company,\n    Budget: form.Budget,\n    Message: form.Message,\n    Score: score,\n    Category: category,\n    Reason: ai.reason || ''\n  }\n};"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -104,17 +103,13 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "1hjqC9C89lx_ng4GcVeEhXP_t5D9-7QDqI71pM6xa5IA",
-          "mode": "list",
-          "cachedResultName": "Leads",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hjqC9C89lx_ng4GcVeEhXP_t5D9-7QDqI71pM6xa5IA/edit?usp=drivesdk"
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": "gid=0",
-          "mode": "list",
-          "cachedResultName": "Sheet1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hjqC9C89lx_ng4GcVeEhXP_t5D9-7QDqI71pM6xa5IA/edit#gid=0"
+          "value": "Sheet1",
+          "mode": "name"
         },
         "columns": {
           "mappingMode": "autoMapInputData",
@@ -227,8 +222,63 @@
       "name": "Append row in sheet",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "uitJUOfbhUN0Toj1",
+          "id": "",
           "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "f38f1f6e-d7ca-4be0-ad55-936806177f76",
+              "leftValue": "={{ Number($json.Score) }}",
+              "rightValue": 7,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        0
+      ],
+      "id": "28873e5e-6bc7-45db-99d6-ba706692f427",
+      "name": "Score >= 7?"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=🔥 HOT LEAD\n\nName: {{ $('Code in JavaScript').item.json.Name }}\nCompany: {{ $('Code in JavaScript').item.json.Company }}\nEmail: {{ $('Code in JavaScript').item.json.Email }}\nBudget: {{ $('Code in JavaScript').item.json.Budget }}\nScore: {{ $('Code in JavaScript').item.json.Score }}/10\n\nWhy: {{ $('Code in JavaScript').item.json.Reason }}\n\nMessage: {{ $('Code in JavaScript').item.json.Message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1168,
+        -80
+      ],
+      "id": "d763e7d8-608e-4664-bfde-8fef38060c07",
+      "name": "Telegram Alert",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram account"
         }
       }
     }
@@ -267,19 +317,34 @@
           }
         ]
       ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Score >= 7?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score >= 7?": {
+      "main": [
+        [
+          {
+            "node": "Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
     }
   },
   "active": false,
   "settings": {
-    "executionOrder": "v1",
-    "binaryMode": "separate"
+    "executionOrder": "v1"
   },
-  "versionId": "139d6f8d-5b9b-48f1-9365-f75ae968db19",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "ffc25e90477dbc9719b99211d42783fc8c6b0802df661a4c2e8dec05a601c39c"
-  },
-  "nodeGroups": [],
-  "id": "tqFMfBgLlUo4UUgM",
   "tags": []
 }
